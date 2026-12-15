@@ -413,8 +413,11 @@ SERVICES.forEach(([t,d,ic],i)=>{const e=document.createElement('div');e.classNam
 const secs=$$('main section'),dots=$('#dots');
 secs.forEach(s=>{const b=document.createElement('button');b.innerHTML=`<span>${s.dataset.label}</span><i></i>`;b.setAttribute('aria-label',s.dataset.label);b.dataset.hover='';b.onclick=()=>s.scrollIntoView({behavior:'smooth'});dots.appendChild(b)});
 const dbtn=$$('button',dots);
-const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){dbtn.forEach((b,i)=>b.classList.toggle('on',secs[i]===e.target))}}),{threshold:.55});
+const setOn=el=>dbtn.forEach((b,i)=>b.classList.toggle('on',secs[i]===el));
+const spy=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setOn(e.target)}),{rootMargin:'-45% 0px -45% 0px',threshold:0});
 secs.forEach(s=>spy.observe(s));
+dbtn.forEach((b,i)=>b.addEventListener('click',()=>setOn(secs[i])));
+addEventListener('scroll',()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)setOn(secs[secs.length-1])},{passive:true});
 
 /* ---------- reveal + counters + bars ---------- */
 const count=el=>{const to=+el.dataset.count,t0=performance.now(),d=1600;const f=t=>{const p=Math.min((t-t0)/d,1),e=1-Math.pow(1-p,4);el.textContent=Math.round(to*e).toLocaleString()+(p>=1&&el.dataset.suf||'');if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
